@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import heroImage from "./assets/heroImage.webp";
 
 const C = {
   dark: "#1B4332",
@@ -14,7 +15,7 @@ const C = {
 };
 
 const WA =
-  "https://wa.me/6281234567890?text=Halo%20JELANTARA%2C%20saya%20tertarik%20jadi%20mitra.%20Bisa%20info%20lebih%20lanjut%3F";
+  "https://api.whatsapp.com/send/?phone=62895415079721&text=Halo+JELANTARA%2C+saya+tertarik+jadi+mitra.+Bisa+info+lebih+lanjut";
 
 function Drop({ size = 24, color = C.gold, style = {} }) {
   return (
@@ -56,6 +57,34 @@ function Arrow() {
   );
 }
 
+function BurgerMenu({ isOpen }) {
+  return (
+    <svg
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {!isOpen ? (
+        <>
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </>
+      ) : (
+        <>
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </>
+      )}
+    </svg>
+  );
+}
+
 function CtaBanner({ text, subtext, btnText, variant = "dark" }) {
   const isDark = variant === "dark";
   return (
@@ -77,6 +106,7 @@ function CtaBanner({ text, subtext, btnText, variant = "dark" }) {
           flexWrap: "wrap",
           gap: 24,
         }}
+        className="cta-content"
       >
         <div>
           <h3
@@ -101,7 +131,7 @@ function CtaBanner({ text, subtext, btnText, variant = "dark" }) {
             </p>
           )}
         </div>
-        <div style={{ display: "flex", gap: 10 }}>
+        <div style={{ display: "flex", gap: 10 }} className="cta-btns">
           <a
             href={WA}
             target="_blank"
@@ -149,11 +179,13 @@ function CtaBanner({ text, subtext, btnText, variant = "dark" }) {
 
 function Nav() {
   const [s, setS] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => {
     const h = () => setS(window.scrollY > 40);
     window.addEventListener("scroll", h);
     return () => window.removeEventListener("scroll", h);
   }, []);
+
   return (
     <nav
       style={{
@@ -192,7 +224,12 @@ function Nav() {
             Jelantara
           </span>
         </div>
-        <div style={{ display: "flex", gap: 28, alignItems: "center" }}>
+
+        {/* Desktop Menu */}
+        <div
+          style={{ display: "flex", gap: 28, alignItems: "center" }}
+          className="nav-links"
+        >
           {["Mitra", "Kalkulator", "Alur", "Manfaat"].map((t) => (
             <a
               key={t}
@@ -227,7 +264,80 @@ function Nav() {
             <WaIcon size={14} /> Hubungi Kami
           </a>
         </div>
+
+        {/* Burger Menu Button */}
+        <button
+          onClick={() => setMenuOpen(!menuOpen)}
+          style={{
+            display: "none",
+            background: "none",
+            border: "none",
+            cursor: "pointer",
+            color: s ? C.dark : C.white,
+            padding: 0,
+          }}
+          className="burger-btn"
+        >
+          <BurgerMenu isOpen={menuOpen} />
+        </button>
       </div>
+
+      {/* Mobile Menu */}
+      {menuOpen && (
+        <div
+          style={{
+            display: "none",
+            backgroundColor: s ? "rgba(255,255,255,0)" : "rgb(41 89 69 / 98%)",
+            borderTop: `1px solid ${C.border}`,
+            padding: "16px 32px",
+          }}
+          className="mobile-menu"
+        >
+          {["Mitra", "Kalkulator", "Alur", "Manfaat"].map((t) => (
+            <a
+              key={t}
+              href={`#${t.toLowerCase()}`}
+              onClick={() => setMenuOpen(false)}
+              style={{
+                display: "block",
+                color: s ? C.text : C.white,
+                textDecoration: "none",
+                fontSize: 14,
+                fontWeight: 500,
+                padding: "12px 0",
+                borderBottom: `1px solid ${
+                  s ? C.border : "rgba(255,255,255,0.1)"
+                }`,
+              }}
+            >
+              {t}
+            </a>
+          ))}
+          <a
+            href={WA}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => setMenuOpen(false)}
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 6,
+              fontSize: 13,
+              fontWeight: 600,
+              color: C.white,
+              textDecoration: "none",
+              background: C.dark,
+              padding: "10px 20px",
+              borderRadius: 6,
+              marginTop: "12px",
+              width: "100%",
+              justifyContent: "center",
+            }}
+          >
+            <WaIcon size={14} /> Hubungi Kami
+          </a>
+        </div>
+      )}
     </nav>
   );
 }
@@ -254,15 +364,20 @@ function Hero() {
         }}
       />
       <div
+        class="hero-section"
         style={{
           maxWidth: 1100,
           margin: "0 auto",
           padding: "140px 32px 100px",
           position: "relative",
           zIndex: 2,
+          width: "100%",
+          display: "flex",
+          alignItems: "center",
+          gap: 32,
         }}
       >
-        <div style={{ maxWidth: 620 }}>
+        <div class="hero-title" style={{ width: "50%" }}>
           <p
             style={{
               fontSize: 11,
@@ -338,30 +453,44 @@ function Hero() {
               Hitung Nilai Jelantah
             </a>
           </div>
+
+          <div
+            style={{ display: "flex", gap: 44, marginTop: 72 }}
+            className="hero-stats"
+          >
+            {[
+              ["500+", "Mitra aktif"],
+              ["100 ton", "UCO per bulan"],
+              ["Gratis", "Biaya pickup"],
+              ["< 5 menit", "Respons WA"],
+            ].map(([v, l]) => (
+              <div key={l}>
+                <div
+                  class="stats"
+                  style={{ fontSize: 22, fontWeight: 700, color: C.white }}
+                >
+                  {v}
+                </div>
+                <div
+                  style={{
+                    fontSize: 11,
+                    color: "rgba(255,255,255,0.3)",
+                    marginTop: 4,
+                    fontWeight: 500,
+                  }}
+                >
+                  {l}
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
-        <div style={{ display: "flex", gap: 56, marginTop: 72 }}>
-          {[
-            ["500+", "Mitra aktif"],
-            ["100 ton", "UCO per bulan"],
-            ["Gratis", "Biaya pickup"],
-            ["< 5 menit", "Respons WA"],
-          ].map(([v, l]) => (
-            <div key={l}>
-              <div style={{ fontSize: 22, fontWeight: 700, color: C.white }}>
-                {v}
-              </div>
-              <div
-                style={{
-                  fontSize: 11,
-                  color: "rgba(255,255,255,0.3)",
-                  marginTop: 4,
-                  fontWeight: 500,
-                }}
-              >
-                {l}
-              </div>
-            </div>
-          ))}
+        <div class="hero-image" style={{ width: "50%" }}>
+          <img
+            src={heroImage}
+            style={{ width: 500, borderRadius: 20 }}
+            alt="Hero Image"
+          />
         </div>
       </div>
     </section>
@@ -493,6 +622,7 @@ function MitraKami() {
 
         <div
           style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}
+          className="grid-2"
         >
           {mitra.map((m, i) => (
             <div
@@ -645,6 +775,7 @@ function Calculator() {
         </p>
         <div
           style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24 }}
+          className="grid-2"
         >
           <div
             style={{
@@ -746,13 +877,24 @@ function Calculator() {
                 display: "flex",
                 justifyContent: "space-between",
                 alignItems: "center",
+                marginBottom: 24,
               }}
             >
               <span style={{ fontSize: 12, color: C.muted }}>Harga beli</span>
               <span style={{ fontSize: 14, fontWeight: 600, color: C.dark }}>
-                Rp 5.000/liter
+                Rp 6.000/liter
               </span>
             </div>
+            <span
+              style={{
+                fontSize: 13,
+                fontWeight: 500,
+                color: C.text,
+                float: "right",
+              }}
+            >
+              (Harga dapat berubah, hubungi Admin!)
+            </span>
           </div>
           <div
             style={{
@@ -953,6 +1095,7 @@ function Flow() {
             gap: 12,
             marginBottom: 12,
           }}
+          className="grid-3"
         >
           {steps.slice(0, 3).map((s, i) => (
             <div
@@ -1222,6 +1365,7 @@ function Stats() {
           gridTemplateColumns: "repeat(4, 1fr)",
           gap: 16,
         }}
+        className="grid-4"
       >
         {[
           ["3 juta", "Kiloliter UCO terbuang/tahun di Indonesia"],
@@ -1327,7 +1471,7 @@ function FinalCTA() {
         </div>
         <p style={{ fontSize: 12, color: C.muted, marginTop: 20 }}>
           Atau WA langsung ke{" "}
-          <strong style={{ color: C.dark }}>0812-3456-7890</strong>
+          <strong style={{ color: C.dark }}>0895-4150-79721</strong>
         </p>
       </div>
     </section>
@@ -1384,7 +1528,11 @@ export default function App() {
       }}
     >
       <style>{`@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap');`}</style>
-      <style>{`*{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;-webkit-font-smoothing:antialiased}input[type=range]{-webkit-appearance:none;appearance:none;height:4px;border-radius:2px;background:#E4E4E7;outline:none;cursor:pointer}input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:${C.dark};cursor:pointer;border:2.5px solid white;box-shadow:0 1px 4px rgba(0,0,0,0.12)}`}</style>
+      <style>{`*{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;-webkit-font-smoothing:antialiased}input[type=range]{-webkit-appearance:none;appearance:none;height:4px;border-radius:2px;background:#E4E4E7;outline:none;cursor:pointer}input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:${C.dark};cursor:pointer;border:2.5px solid white;box-shadow:0 1px 4px rgba(0,0,0,0.12)}
+      @media (min-width: 768.98px) and (max-width: 1024px){.hero-title{width:60%!important}.hero-image{width:40%!important}.hero-stats{gap:30px!important}.stats{font-size:18px!important}}
+      @media (max-width: 768px){.hero-section{flex-direction:column;gap:50px!important; padding:140px 24px 100px!important}.hero-title h1{font-size:28px!important}.hero-title,.hero-image{width:100%!important}.hero-stats{margin-top:40px!important}.hero-stats>div{width:45%!important}.stats{font-size:18px!important}.hero-image img{width:100%!important;height: 300px;object-fit: cover;object-position: 0% 30%;}.nav-links{display:none!important}.burger-btn{display:block!important}.mobile-menu{display:block!important;background-color: rgb(41 89 69 / 98%);border-radius: 20px;margin: 0 2rem;}nav{max-width:100%!important}h1{font-size:32px!important;line-height:1.2!important}h2{font-size:24px!important}p{font-size:14px!important}.grid-2{grid-template-columns:1fr!important;gap:16px!important}.grid-3{grid-template-columns:1fr!important}.grid-4{grid-template-columns:repeat(2,1fr)!important}section{padding:48px 16px!important}.hero-stats{gap:28px!important}.cta-content{flex-direction:column!important;gap:16px!important}}
+      @media (max-width: 480px){section{padding:32px 16px!important}h1{font-size:24px!important}h2{font-size:20px!important}p{font-size:13px!important}.hero-stats{flex-wrap:wrap!important;justify-content: center!important;gap:16px!important;margin-top:40px!important}.grid-2{grid-template-columns:1fr!important}.grid-4{grid-template-columns:1fr!important}.cta-btns{flex-direction:column!important;width:100%!important}.cta-btns a{width:100%!important;justify-content:center!important}}
+      `}</style>
       <Nav />
       <Hero />
       <MitraKami />
